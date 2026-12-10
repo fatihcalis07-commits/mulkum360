@@ -36,3 +36,17 @@ Net (Play) = fiyat ÷ 1,20 (KDV) × 0,85 (Google Play %15 komisyon). Google'ın 
 - Krediler süresiz. Başarısız üretimde kredi otomatik iade.
 - Kur riski: maliyetler dolar. Kur %50 artsa bile marj %75'in üstünde kalır. Fiyatları üç ayda bir gözden geçir; Yönetim > Kredi Satışları'ndan uygulama güncellemeden değişir.
 - Google Play politikası: uygulama Play'de yayınlanınca dijital kredi yalnız Google Play Billing ile satılabilir. Havale/talep akışı yalnız Play dışı APK dönemi içindir; Play'e çıkmadan önce Play Billing bağlanmalı (Play Console hesabı, 25 $ tek seferlik).
+
+## 10.12.2026 taslağı (bkz. SATIS-POLITIKASI.md)
+
+Satış yalnız Google Play ve App Store. Net = fiyat ÷ 1,20 × 0,85. %15 komisyon Apple'da küçük işletme programına başvuruya bağlıdır (değilse %30); KDV'nin mağazaca ödendiği muhasebeciye teyit ettirilmeli.
+
+| Ürün | Fiyat | Net (%15) | Net (%30) |
+|---|---|---|---|
+| Tek rapor | 99,99 TL | 71 TL | 58 TL |
+| 5 kredi | 479,99 TL | 340 TL | 280 TL |
+| 15 kredi | 1.399,99 TL | 992 TL | 817 TL |
+| 40 kredi | 3.499,99 TL | 2.479 TL | 2.042 TL |
+| 100 kredi | 7.999,99 TL | 5.667 TL | 4.667 TL |
+
+Video maliyeti yukarıdaki tabloda 3 kredi üzerinden hesaplı; güncel kredi 5'tir, maliyet yeniden ölçülmeli.

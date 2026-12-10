@@ -2,7 +2,8 @@
 // Paketler ve fiyatlar kredi_paketleri tablosunda (Yönetim'den değişir).
 // Ödeme: Android uygulamada Google Play Billing (cordova-plugin-purchase). Satın alma sunucuda (play-odeme) Google'dan
 // doğrulanır, kredi yüklenir, sonra ürün tüketilir. Play hazır değilse (web, Play'e bağlı olmayan kurulum) "talep" akışı.
-const KREDI_KULLANIM = [['belge', 'Değer raporu (PDF)', 1], ['yildiz', 'MülkümDeko görseli', 1], ['foto', 'MülkümVideo Drone', 3], ['foto', 'MülkümVideo Tanıtım', 3]];
+const KREDI_KULLANIM = [['belge', 'Değer raporu (PDF)', 1], ['yildiz', 'MülkümDeko görseli', 1], ['foto', 'MülkümVideo Drone', 5], ['foto', 'MülkümVideo Tanıtım', 5]];
+const TEK_RAPOR = 'rapor_tek';
 const tlKurus = (n) => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
 
 // ---------- Google Play Billing ----------
@@ -68,13 +69,13 @@ EKRAN.kredi = async () => {
   let paketler = [], talep = null, yukHata = '';
   try { [paketler, talep] = await Promise.all([krediPaketleri(), bekleyenTalep()]); } catch (x) { yukHata = hataMetni(x); }
   const pk = $('#paketler'); if (!pk) return;
-  const enPahali = Math.max(...paketler.map((p) => p.fiyat / p.kredi));
-  pk.innerHTML = paketler.filter((p) => p.aktif).map((p) => {
+  const enPahali = Math.max(...paketler.filter((p) => p.play_urun !== TEK_RAPOR).map((p) => p.fiyat / p.kredi));
+  pk.innerHTML = paketler.filter((p) => p.aktif && p.play_urun !== TEK_RAPOR).map((p) => {
     const birim = p.fiyat / p.kredi, indirim = Math.round((1 - birim / enPahali) * 100);
     return `<div class="kart paket-k${p.rozet ? ' one' : ''}">${p.rozet ? `<span class="paket-rozet">${kac(p.rozet)}</span>` : ''}
       <div class="satir"><div class="ara"><b style="font-size:16px">${kac(p.ad)}</b><div style="font-size:24px;font-weight:800;margin-top:2px">${p.kredi} kredi</div></div>
       <div style="text-align:right"><div style="font-size:19px;font-weight:800">${kac(playUrun(p.play_urun)?.pricing?.price || tlKurus(p.fiyat))}</div><div class="k soluk">kredi başı ${tlKurus(birim)}</div>${indirim > 0 ? `<div class="k" style="color:var(--guven);font-weight:700">%${indirim} avantajlı</div>` : ''}</div></div>
-      <div class="k soluk">${p.kredi} rapor ya da Deko görseli, veya ${Math.floor(p.kredi / 3)} video</div>
+      <div class="k soluk">${p.kredi} rapor ya da Deko görseli, veya ${Math.floor(p.kredi / 5)} video</div>
       <button class="btn tam" data-al="${p.id}" >${ODEME_YONTEMI(p) === 'play' ? 'Google Play ile satın al' : 'Satın al'}</button></div>`;
   }).join('') || (yukHata ? `<div class="bos">${kac(yukHata)}<br><button class="btn sade" id="pkTekrar">Tekrar dene</button></div>` : '<div class="bos">Şu an satışta paket yok</div>');
   const pt = $('#pkTekrar'); if (pt) pt.onclick = () => EKRAN.kredi();
@@ -100,6 +101,18 @@ async function satinAl(p) {
     return;
   }
   toast(window.Capacitor?.isNativePlatform?.() ? 'Google Play ödemesi hazırlanıyor; biraz sonra tekrar dene.' : 'Kredi satın alma, Google Play\'den indirilen Mülküm360 uygulamasında.');
+}
+
+// Kredisi olmayan kullanıcı tek bir rapor alır: 'rapor_tek' ürünü 1 kredi yükler, rapor_olustur onu harcar.
+async function tekRaporSheet() {
+  let p = null; try { p = (await krediPaketleri()).find((x) => x.aktif && x.play_urun === TEK_RAPOR); } catch (_) {}
+  if (!p) { toast('Kredin yok. Rapor için kredi al.'); return git('#/kredi'); }
+  sheetAc(`<h2 style="font-size:19px;font-weight:800">Değerleme raporu</h2><div class="k soluk">Tek rapor satın alabilir ya da kredi paketi seçebilirsin. Ödeme sonrası “Rapor” düğmesine yeniden dokun.</div>
+    <button class="btn tam" id="tekAl">Yalnız bu raporu al · ${kac(playUrun(TEK_RAPOR)?.pricing?.price || tlKurus(p.fiyat))}</button>
+    <a class="btn cizgili tam" href="#/kredi">Kredi paketleri</a>`, (s) => {
+    $('#tekAl', s).onclick = () => satinAl(p);
+    s.querySelector('a[href="#/kredi"]').addEventListener('click', sheetKapat);
+  });
 }
 
 // Yönetici: bekleyen kredi talebi sayısı. Hesabım'daki Yönetim kartında rozet; uygulama açılışında bir kez uyarı.

@@ -346,6 +346,7 @@ async function dekoUret(foto, oda, stil) {
 }
 // Deko görselleri ilanın alanlar.deko listesinde tutulur: { url, kaynak, oda, stil }
 async function dekoKaydet(i, liste) {
+  if (i.studyo) { i.alanlar = { ...i.alanlar, deko: liste }; return studyoKaydet(i); }
   const alanlar = { ...(i.alanlar || {}), deko: liste };
   await islem(sb.from('ilanlar').update({ alanlar }).eq('id', i.id));
   i.alanlar = alanlar;

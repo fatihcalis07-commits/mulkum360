@@ -18,6 +18,7 @@ async function videoCagir(gorev, govde) {
   return data;
 }
 async function videoListesiKaydet(i, liste) {
+  if (i.studyo) { i.alanlar = { ...i.alanlar, videolar: liste }; return studyoKaydet(i); }
   const alanlar = { ...(i.alanlar || {}), videolar: liste };
   await islem(sb.from('ilanlar').update({ alanlar }).eq('id', i.id));
   i.alanlar = alanlar;
@@ -102,7 +103,7 @@ async function markaHazirla(i, ai) {
   const f = i.alanlar || {}, kiralik = i.ana === 'emlak' && f.islem === 'Kiralık', m = { i, ai: !!ai };
   try { m.logo = await createImageBitmap(await (await fetch('logo.png')).blob()); } catch (_) {}
   try { const u = (i.fotolar || [])[0]; if (u) m.arka = await createImageBitmap(await (await fetch(u)).blob()); } catch (_) {}
-  try { m.qr = qrCanvas(WEB_ADRES + '#/ilan/' + i.id); } catch (_) {}
+  try { if (!i.studyo) m.qr = qrCanvas(WEB_ADRES + '#/ilan/' + i.id); } catch (_) {}
   m.fiyat = i.fiyat ? tl(i.fiyat) + (kiralik ? ' / ay' : '') : '';
   m.ozet = (i.ana === 'emlak' ? [f.oda, f.m2net && f.m2net + ' m²', f.kat && (/[a-zçğıöşü]/i.test(String(f.kat)) ? String(f.kat) : f.kat + '. kat')] : [f.yil, f.km != null && f.km !== '' && sayiBicim(f.km) + ' km', f.vites]).filter(Boolean).join('  ·  ');
   m.yer = [f.mahalle && f.mahalle + ' Mah.', i.ilce, i.il].filter(Boolean).join(', ');
@@ -186,7 +187,7 @@ function markaCiz(c, W, H, m, tip, t, alfa) {
     marka(cx, y, dik ? 40 : 34, a2);
     y += (dik ? 34 : 28) * ol; cizgi(cx, y, (dik ? 110 : 90) * ol, a3);
     y += (dik ? 66 : 50) * ol;
-    yaz('Detaylar ve iletişim için', cx, y, '400 ' + Math.round((dik ? 25 : 21) * ol) + 'px ' + YAZI, 'rgba(236,241,250,.78)', a4, 'center', 0.5);
+    yaz(m.i.studyo ? 'Hayalindekine bir adım' : 'Detaylar ve iletişim için', cx, y, '400 ' + Math.round((dik ? 25 : 21) * ol) + 'px ' + YAZI, 'rgba(236,241,250,.78)', a4, 'center', 0.5);
     y += (dik ? 62 : 48) * ol;
     if (m.i.no) {
       yaz('İLAN NO', cx, y, '600 ' + Math.round((dik ? 17 : 14) * ol) + 'px ' + YAZI, '#e2bc6a', a4, 'center', 6);
@@ -408,7 +409,7 @@ async function videoListeyeKaydet(i, blob, uzanti, tur, inisId) {
 }
 
 // Dosya işlemleri: telefona kaydet / paylaş (WhatsApp, Instagram… sistem paylaşım listesi)
-const videoAd = (i, uzanti) => 'mulkum360-ilan-' + (i.no || String(i.id).slice(-6)) + '-' + Date.now().toString(36).slice(-4) + '.' + uzanti;
+const videoAd = (i, uzanti) => (i.studyo ? 'mulkum360-studyo-' : 'mulkum360-ilan-' + (i.no || String(i.id).slice(-6)) + '-') + Date.now().toString(36).slice(-4) + '.' + uzanti;
 const blobB64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
 async function videoPaylasDosya(i, blob, ad) {
   const P = window.Capacitor?.Plugins, yerli = window.Capacitor?.isNativePlatform?.() && P?.Filesystem && P?.Share;
@@ -567,14 +568,14 @@ function tekVideoSheet(i, v, mod) {
 function videoSheet(i, ilkTur) {
   // 14.8: panel herkese görünür; AI üretimi kullanıcı onayına kadar yalnız yöneticide (sunucu da reddeder).
   const yz = VIDEO_URETIM_ACIK || (typeof S !== 'undefined' && !!S.yonetici);
-  const turler = [['foto', 'Fotoğraf turu', 'ücretsiz', 'Fotoğraflar fiyat ve konum yazısıyla akar. Telefonda hazırlanır.']];
+  const turler = [['foto', 'Fotoğraf turu', 'ücretsiz', i.studyo ? 'Fotoğrafların marka kapağıyla akar. Telefonda hazırlanır.' : 'Fotoğraflar fiyat ve konum yazısıyla akar. Telefonda hazırlanır.']];
   turler.push(['video', 'AI klibi', VIDEO_TUR.video.kredi + ' kredi', 'Tek fotoğraftan kameranın ilerlediği 5 saniyelik video.']);
-  if (i.ana === 'emlak') turler.push(['drone', 'Drone görünümü', INIS_KREDI + '–' + VIDEO_TUR.drone.kredi + ' kredi', 'Bina fotoğrafından 9 saniyelik drone çekimi ya da uydudan konuma iniş.']);
-  if (i.ana === 'emlak' && i.fotolar.length >= 3) turler.push(['tur', 'Çok odalı tur', COK_ODA_KREDI[3] + '–' + COK_ODA_KREDI[6] + ' kredi', '3 ya da 6 odayı sırayla gezen, sesli anlatımlı video.']);
+  if (i.ana === 'emlak') turler.push(['drone', 'Drone görünümü', INIS_KREDI + '–' + VIDEO_TUR.drone.kredi + ' kredi', i.studyo ? 'Bina fotoğrafından 9 saniyelik drone çekimi.' : 'Bina fotoğrafından 9 saniyelik drone çekimi ya da uydudan konuma iniş.']);
+  if (i.ana === 'emlak' && i.fotolar.length >= 3) turler.push(['tur', 'Çok odalı tur', COK_ODA_KREDI[3] + '–' + COK_ODA_KREDI[6] + ' kredi', i.studyo ? '3 ya da 6 odayı sırayla gezen video.' : '3 ya da 6 odayı sırayla gezen, sesli anlatımlı video.']);
   const YEREL = ['foto', 'uzay'];   // telefonda üretilen ücretsiz türler (uzay = drone altında "uzaydan konuma")
   const s = { konum: undefined, tur: turler.some((t) => t[0] === ilkTur) ? ilkTur : 'foto', foto: i.fotolar[0], secili: [], oran: '9:16', sure: 15, anlatim: true, sonuc: null, calisiyor: false, iptal: false };
   const ACIKLAMA = {
-    foto: 'İlan fotoğraflarından fiyat, özet ve konum yazılı bir tanıtım videosu hazırlar. Başında marka kapağı, sonunda karekodlu bitiş ekranı olur. Ücretsizdir, telefonunda oluşturulur; görüntüler değiştirilmez.',
+    foto: i.studyo ? 'Fotoğraflarından marka kapaklı bir tanıtım videosu hazırlar. Ücretsizdir, telefonunda oluşturulur; görüntüler değiştirilmez.' : 'İlan fotoğraflarından fiyat, özet ve konum yazılı bir tanıtım videosu hazırlar. Başında marka kapağı, sonunda karekodlu bitiş ekranı olur. Ücretsizdir, telefonunda oluşturulur; görüntüler değiştirilmez.',
     video: (i.ana === 'emlak' ? VIDEO_TUR.video.aciklama : 'Araç fotoğrafını kameranın yavaşça ilerlediği kısa bir videoya çevirir') + '.',
     drone: VIDEO_TUR.drone.aciklama + '. En iyi sonuç için binanın dışarıdan çekilmiş bir fotoğrafını seç.',
     uzay: `Uydu görüntüsünde dünyadan ilanın konumuna doğru inen bir video hazırlar. ${INIS_KREDI} kredidir; telefonunda oluşturulur, oluşturulamazsa kredi iade edilir.`,
@@ -595,18 +596,18 @@ function videoSheet(i, ilkTur) {
       : `<div class="bilgi-k">${ic('konum', 18)}<div>Bu ilanın konumu bulunamadı. İlanı düzenleyip haritadan işaretle ya da ada/parsel gir.</div></div>`;
     const fotoIpucu = { video: 'Videoya dönüşecek fotoğrafı seç.', drone: 'Binanın dışarıdan çekilmiş fotoğrafını seç.', tur: `Odaları gezilecek sırayla seç (${adet} seçili). 3 oda ${COK_ODA_KREDI[3]} kredi, 6 oda ${COK_ODA_KREDI[6]} kredi.` }[s.tur];
     const n0 = turler.length > 1 ? 1 : 0;
-    const taslakHtml = (s.taslaklar && s.taslaklar.length) ? `<div class="mv-adim"><b style="background:var(--guven)">✓</b>Hazırladığın videolar (${s.taslaklar.length})</div><div class="k soluk" style="margin-top:-6px">Bunlar ilanında görünmüyor. İstersen ilana ekle, istersen sil.</div>${s.taslaklar.map((x) => `<div class="mv-taslak"><div class="mv-kart-ad"><b>${kac((VIDEO_TUR[x.tur] || VIDEO_TUR.video).kisa)}</b><span class="k soluk">${videoAiMi(x) ? 'İlanda değil · AI' : 'İlanda değil'}</span></div>${videoOynatHtml(x, i)}<div class="izgara2"><button class="btn" data-tekle="${x.id}">İlana ekle</button><button class="btn sade" data-tsil="${x.id}">Sil</button></div><div class="izgara2"><button class="btn sade" data-tvk="kaydet" data-tid="${x.id}">${ic('indir', 18)}Telefona kaydet</button><button class="btn sade" data-tvk="paylas" data-tid="${x.id}">Paylaş</button></div></div>`).join('')}<div class="k soluk">Paylaş'a basınca WhatsApp, Instagram ve diğer uygulamalar listelenir.</div>` : '';
-    el.innerHTML = `<div class="mv-bas"><h2>MülkümVideo</h2><div class="k soluk">İlanın için tanıtım videosu hazırla, kaydet ya da paylaş.</div></div>
+    const taslakHtml = (s.taslaklar && s.taslaklar.length) ? `<div class="mv-adim"><b style="background:var(--guven)">✓</b>Hazırladığın videolar (${s.taslaklar.length})</div><div class="k soluk" style="margin-top:-6px">${i.studyo ? 'Kaydet, paylaş ya da sil.' : 'Bunlar ilanında görünmüyor. İstersen ilana ekle, istersen sil.'}</div>${s.taslaklar.map((x) => `<div class="mv-taslak"><div class="mv-kart-ad"><b>${kac((VIDEO_TUR[x.tur] || VIDEO_TUR.video).kisa)}</b><span class="k soluk">${videoAiMi(x) ? 'İlanda değil · AI' : 'İlanda değil'}</span></div>${videoOynatHtml(x, i)}<div class="izgara2">${i.studyo ? '' : `<button class="btn" data-tekle="${x.id}">İlana ekle</button>`}<button class="btn sade" data-tsil="${x.id}">Sil</button></div><div class="izgara2"><button class="btn sade" data-tvk="kaydet" data-tid="${x.id}">${ic('indir', 18)}Telefona kaydet</button><button class="btn sade" data-tvk="paylas" data-tid="${x.id}">Paylaş</button></div></div>`).join('')}<div class="k soluk">Paylaş'a basınca WhatsApp, Instagram ve diğer uygulamalar listelenir.</div>` : '';
+    el.innerHTML = `<div class="mv-bas"><h2>MülkümVideo</h2><div class="k soluk">${i.studyo ? 'Fotoğraflarından' : 'İlanın için'} tanıtım videosu hazırla, kaydet ya da paylaş.</div></div>
       ${taslakHtml}
       ${turler.length > 1 ? `<div class="mv-adim"><b>1</b>Video türü</div>
       <div class="liste mv-tur">${turler.map(([k, a, f, d]) => `<button class="oge ${k === s.tur || (k === 'drone' && s.tur === 'uzay') ? 'secili' : ''}" data-t="${k}">${ic(k === 'foto' ? 'foto' : 'yildiz', 18)}<div class="ara"><div>${a}</div><div class="k soluk">${d}</div></div><span class="mv-fiyat${k === 'foto' ? ' ucretsiz' : ''}">${f}</span></button>`).join('')}</div>` : ''}
-      ${s.tur === 'drone' || s.tur === 'uzay' ? `<div class="mv-adim"><b>${n0 + 1}</b>Drone türü</div><div class="ciplar"><button class="cip ${s.tur === 'drone' ? 'secili' : ''}" data-d="drone">Bina fotoğrafından · ${VIDEO_TUR.drone.kredi} kredi</button><button class="cip ${s.tur === 'uzay' ? 'secili' : ''}" data-d="uzay">Uzaydan konuma · ${INIS_KREDI} kredi</button></div><div class="k soluk" style="margin-top:-6px">${ACIKLAMA[s.tur]}</div>${konumSatir}` : ''}
+      ${s.tur === 'drone' || s.tur === 'uzay' ? `<div class="mv-adim"><b>${n0 + 1}</b>Drone türü</div><div class="ciplar"><button class="cip ${s.tur === 'drone' ? 'secili' : ''}" data-d="drone">Bina fotoğrafından · ${VIDEO_TUR.drone.kredi} kredi</button>${i.studyo ? '' : `<button class="cip ${s.tur === 'uzay' ? 'secili' : ''}" data-d="uzay">Uzaydan konuma · ${INIS_KREDI} kredi</button>`}</div><div class="k soluk" style="margin-top:-6px">${ACIKLAMA[s.tur]}</div>${konumSatir}` : ''}
       ${YEREL.includes(s.tur) ? '' : `<div class="mv-adim"><b>${n0 + (s.tur === 'drone' ? 2 : 1)}</b>Fotoğraf</div><div class="k soluk" style="margin-top:-6px">${fotoIpucu}</div>
       <div class="deko-fotolar">${i.fotolar.map((u) => `<button data-f="${u}" class="${secili(u) ? 'secili' : ''}" style="background-image:url('${u}');position:relative" aria-label="Fotoğraf seç">${s.tur === 'tur' ? sira(u) : ''}</button>`).join('')}</div>`}
       <div class="mv-adim"><b>${n0 + (s.tur === 'foto' ? 1 : s.tur === 'drone' ? 3 : 2)}</b>Ayarlar</div>
       <div class="ciplar">${[['9:16', 'Dikey · Reels'], ['16:9', 'Yatay · ilan']].map(([k, a]) => `<button class="cip ${k === s.oran ? 'secili' : ''}" data-o="${k}">${a}</button>`).join('')}</div>
       ${s.tur === 'foto' ? `<div class="ciplar">${TUR_SURE.map((n) => `<button class="cip ${n === s.sure ? 'secili' : ''}" data-s="${n}">${n} saniye</button>`).join('')}</div>` : ''}
-      ${s.tur === 'tur' ? `<div class="ciplar"><button class="cip ${s.anlatim ? 'secili' : ''}" data-a="1">Sesli anlatım</button><button class="cip ${s.anlatim ? '' : 'secili'}" data-a="0">Sessiz</button></div>` : ''}
+      ${s.tur === 'tur' && !i.studyo ? `<div class="ciplar"><button class="cip ${s.anlatim ? 'secili' : ''}" data-a="1">Sesli anlatım</button><button class="cip ${s.anlatim ? '' : 'secili'}" data-a="0">Sessiz</button></div>` : ''}
       ${!YEREL.includes(s.tur) && !yz
         ? `<button class="btn tam" disabled>${ic('yildiz', 18, '#fff')}Çok yakında</button><div class="bilgi-k">${ic('yildiz', 18)}<div>AI videoları son denemelerden geçiyor. Açıldığında bu ekrandan oluşturabileceksin; şimdilik ücretsiz <b>Fotoğraf turu</b>nu kullanabilirsin.</div></div>`
         : s.tur === 'uzay' && !s.konum
@@ -626,7 +627,7 @@ function videoSheet(i, ilkTur) {
         video: '720p, sessiz. 1-3 dakikada hazır olur; oluşturulamazsa kredi iade edilir.',
         drone: '9 saniyelik, 720p, sessiz; oynatılırken yüzde 10 yavaşlatılır (yaklaşık 10 sn). 1-4 dakikada hazır olur; oluşturulamazsa kredi iade edilir.',
         tur: `720p. 3-10 dakikada hazır olur, bu sayfadan çıkabilirsin. Oluşturulamazsa kredinin tamamı iade edilir.`
-      }[s.tur]}${YEREL.includes(s.tur) ? '' : ' İlanda "AI ile oluşturuldu" notuyla gösterilir.'}</div>`;
+      }[s.tur]}${YEREL.includes(s.tur) ? '' : i.studyo ? ' Video yapay zekâyla oluşturulur.' : ' İlanda "AI ile oluşturuldu" notuyla gösterilir.'}</div>`;
     const tekle = (x) => { const m = (i.alanlar && i.alanlar.videolar) || []; return [...m, { url: x.url, tur: x.tur, kaynak: x.kaynak, ...(klipListe(x).length > 1 ? { parcalar: klipListe(x) } : {}), ...(x.ses ? { ses: x.ses } : {}) }].slice(-6); };
     el.querySelectorAll('[data-tekle]').forEach((x) => (x.onclick = async () => {
       const v = (s.taslaklar || []).find((y) => y.id === x.dataset.tekle); if (!v) return;
@@ -680,9 +681,9 @@ function videoSheet(i, ilkTur) {
       }
       u.disabled = true; u.textContent = 'Başlatılıyor…';
       try {
-        if (s.tur === 'tur') await videoCagir('tur_baslat', { fotolar: s.secili, oran: s.oran, ilan: i.id, anlatim: s.anlatim });
+        if (s.tur === 'tur') await videoCagir('tur_baslat', { fotolar: s.secili, oran: s.oran, ilan: i.id, anlatim: !i.studyo && s.anlatim });
         else await videoCagir('video_baslat', { tur: s.tur, foto: s.foto, oran: s.oran, ilan: i.id });
-        sheetKapat(); toast(s.tur === 'tur' ? 'Tur hazırlanıyor; 3-10 dakika içinde ilan sayfasında görünür' : 'Video hazırlanıyor; 1-3 dakika içinde ilan sayfasında görünür');
+        sheetKapat(); toast(s.tur === 'tur' ? 'Tur hazırlanıyor; 3-10 dakika sürer' : 'Video hazırlanıyor; 1-3 dakika sürer');
         videoKartiYukle(i);
       } catch (x) { toast(x.message); ciz(el); }
     };
@@ -690,7 +691,7 @@ function videoSheet(i, ilkTur) {
   sheetAc('<div id="videoS" class="mv"></div>', (kok) => {
     const el = kok.querySelector('#videoS'); ciz(el); videoListeBagla(el);
     if (!(ben() && i.sahip === ben().id)) return;
-    sb.from('video_isleri').select('*').eq('ilan', i.id).eq('durum', 'hazir').not('url', 'is', null).order('olusturma', { ascending: false }).limit(20).then(({ data }) => {
+    (i.studyo ? sb.from('video_isleri').select('*').is('ilan', null).eq('sahip', S.oturum) : sb.from('video_isleri').select('*').eq('ilan', i.id)).eq('durum', 'hazir').not('url', 'is', null).order('olusturma', { ascending: false }).limit(20).then(({ data }) => {
       const ekli = new Set(((i.alanlar && i.alanlar.videolar) || []).map((v) => v.url));
       s.taslaklar = (data || []).filter((x) => x.url && !ekli.has(x.url));
       if (document.body.contains(el) && !s.calisiyor && !s.sonuc && s.taslaklar.length) { ciz(el); videoListeBagla(el); }

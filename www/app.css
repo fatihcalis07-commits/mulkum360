@@ -939,3 +939,6 @@ html.koyu .segment button.secili{background:#636366!important}
 .kart-alt{right:8px;flex-wrap:wrap}
 .kart-alt span{white-space:nowrap}
 .m2-hap{display:inline-block;font-weight:800;color:var(--murekkep,#0B1B33);background:var(--vurgu-acik,#FFF4CC);padding:2px 8px;border-radius:8px;margin-right:4px}
+
+/* İlan verme kapalı (14.31): ilan verme bağlantıları gizli */
+a[href="#/ver"], a[href="#/toplu"] { display: none !important; }

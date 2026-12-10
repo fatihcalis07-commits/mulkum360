@@ -1,7 +1,8 @@
 // İlan başına en çok fotoğraf (veritabanı kuralıyla aynı)
 const FOTO_SINIR = 40;
 // Telefonda hangi APK'nın kurulu olduğunu görmek için (Hesabım → Uygulama sürümü)
-const SURUM = '14.30 · 15.11.2026 18:00';
+const SURUM = '14.31 · 10.12.2026';
+const ILAN_KAPALI = true; // şirket kurulana kadar ilan verme kapalı (EİDS)
 // Tanılama: aktarma adımlarını istemci_kayit tablosuna yazar (hata ayıklama için; yalnız giriş yapmış kullanıcı)
 const KAYIT_OTURUM = Math.random().toString(36).slice(2, 8);
 function kayit(olay, ayrinti = '') { try { if (typeof sb === 'undefined' || !ben()) return; sb.from('istemci_kayit').insert({ surum: SURUM, oturum: KAYIT_OTURUM, olay: String(olay).slice(0, 60), ayrinti: String(ayrinti).slice(0, 500) }).then(() => {}, () => {}); } catch (_) {} }
@@ -694,7 +695,7 @@ EKRAN.kesfet = () => {
     <section class="hero hero-sade">
       <div class="hero-selam">${selam}${b ? ', ' + kac(b.ad.split(' ')[0]) : ''}</div>
       <form id="araF" role="search" class="ai-arama"><span class="ai-isaret">${ic('ara', 18)}</span><input name="q" aria-label="Ara" placeholder="Kelime, ilan no ya da “3+1 satılık Kadıköy”" enterkeyhint="search"><button class="btn kucuk" aria-label="Ara">${ic('ara', 18, '#fff')}</button></form>
-      <div class="hizli">${[['#/harita', 'konum', 'Haritada ara'], ['#/degerle', 'grafik', 'Değerleme'], ['#/ai', 'yildiz', 'MülkümAI'], ['#/firsat', 'simsek', 'Fırsatlar']].map(([h, ik, ad]) => `<a href="${h}"><span>${ic(ik, 20)}</span>${ad}</a>`).join('')}</div>
+      <div class="hizli">${[['#/studyo', 'foto', 'Stüdyo'], ['#/degerle', 'grafik', 'Değerleme'], ['#/ai', 'yildiz', 'MülkümAI'], ['#/firsat', 'simsek', 'Fırsatlar']].map(([h, ik, ad]) => `<a href="${h}"><span>${ic(ik, 20)}</span>${ad}</a>`).join('')}</div>
     </section>
     <div class="ic">
       <div class="kat-liste">${Object.entries(ANA).map(([k, a]) => { const n = yayinda().filter((i) => i.ana === k).length, alt = altlari(k).map((x) => [x, yayinda().filter((i) => i.alt === x).length]).filter(([, m]) => m); return `<details class="kat-blok"><summary class="kat-ana"><span class="kat-ikon2 ${k}">${ic(a.ikon, 24)}</span><span class="kat-yazi"><b>${a.ad}</b><small>${sayiBicim(n)} ilan · ${alt.length} kategori</small></span>${ic('asagi', 18)}</summary><div class="kat-alt2"><a href="#/ara?ana=${k}"><span>Tüm ${a.ad.toLocaleLowerCase('tr-TR')} ilanları</span><small>${sayiBicim(n)}</small>${ic('ok', 14)}</a>${alt.map(([x, m]) => `<a href="#/ara?ana=${k}&alt=${x}"><span class="ka-ikon">${ic(ALT[x].ikon, 16)}</span><span>${ALT[x].ad}</span><small>${sayiBicim(m)}</small>${ic('ok', 14)}</a>`).join('')}</div></details>`; }).join('')}</div>
@@ -704,7 +705,7 @@ EKRAN.kesfet = () => {
       ${gorulen.length ? `<div class="bolum-bas"><h2>Son baktıkların</h2></div><div class="ciplar" style="gap:10px">${gorulen.map((i) => `<div style="width:156px;flex-shrink:0">${ilanKart(i)}</div>`).join('')}</div>` : ''}
       <div class="bolum-bas"><h2>Son eklenen ilanlar</h2>${l.length ? `<a href="#/ara">Tümünü gör</a>` : ''}</div>
       ${l.length ? `<div class="son-liste">${l.slice(0, 10).map((i) => ilanSatir(i)).join('')}</div><a class="btn sade tam" href="#/ara">${ic('ara', 18)}Tüm ilanları gör</a>`
-        : bosDurum('ev', 'Henüz ilan yok', 'Mülküm360 yeni açıldı. İlk ilanı sen ver, binlerce kişiye ulaşsın.', `<a class="btn" href="#/ver">${ic('arti', 18, '#fff')}İlan ver</a>`)}
+        : bosDurum('grafik', 'Mülkünün değerini öğren', 'Değerleme raporu al ya da fotoğraflarını Stüdyo’da döşe.', `<a class="btn" href="#/degerle">Değerleme yap</a><a class="btn cizgili" href="#/studyo">Stüdyo</a>`)}
       <div class="ikili">
         <a class="ozellik-k koyu" href="#/ai"><span class="oz-ikon">${ic('yildiz', 20)}</span><b>MülkümAI asistan</b><small>Sor, karşılaştır, açıklama yazdır</small></a>
         <a class="ozellik-k turuncu" href="#/degerle"><span class="oz-ikon">${ic('grafik', 20)}</span><b>Ne kadar eder?</b><small>Değer aralığı ve PDF rapor</small></a>
@@ -744,7 +745,7 @@ function menuAc() {
   const b = ben();
   sheetAc(`<div class="satir" style="gap:12px"><img src="logo.png" alt="" style="width:44px;height:44px;border-radius:12px"><div class="ara"><b style="font-size:17px">mülküm<span style="color:var(--vurgu)">360</span></b><div class="k soluk">${b ? kac(b.ad) : 'Misafir'}</div></div></div>
     ${b ? cuzdanKarti(b, true) : `<a class="btn tam" href="#/giris">Giriş yap / Üye ol</a>`}
-    ${katla('Akıllı araçlar', 'yildiz', `<div class="liste">${menuSatir('#/ai', 'yildiz', 'MülkümAI asistan')}${menuSatir('#/degerle', 'grafik', 'Değerleme ve PDF rapor')}${menuSatir('#/endeksler', 'grafik', 'Piyasa endeksleri')}${menuSatir('#/bankakredi', 'kredi', 'Kredi hesaplama')}</div>`, '', true)}
+    ${katla('Akıllı araçlar', 'yildiz', `<div class="liste">${menuSatir('#/studyo', 'foto', 'Stüdyo: Deko ve Video')}${menuSatir('#/ai', 'yildiz', 'MülkümAI asistan')}${menuSatir('#/degerle', 'grafik', 'Değerleme ve PDF rapor')}${menuSatir('#/endeksler', 'grafik', 'Piyasa endeksleri')}${menuSatir('#/bankakredi', 'kredi', 'Kredi hesaplama')}</div>`, '', true)}
     ${Object.entries(ANA).map(([k, a]) => katla(a.ad, a.ikon, `<a class="katla-tumu" href="#/ara?ana=${k}">Tüm ${a.ad.toLocaleLowerCase('tr-TR')} ilanları ›</a><div class="liste">${altlari(k).map((x) => menuSatir('#/ara?alt=' + x, ALT[x].ikon, ALT[x].ad, yayinda().filter((i) => i.alt === x).length || '')).join('')}</div>`, yayinda().filter((i) => i.ana === k).length + ' ilan')).join('')}
     ${katla('Destek ve dil', 'yardim', `<div class="liste">${dilSatiri()}${menuSatir('#/yardim', 'belge', 'Toplu ilan aktarım rehberi')}${menuSatir('#/metin/guvenlik', 'kalkan', 'Güvenli alım satım rehberi')}${menuSatir('#/metin/kosullar', 'belge', 'Kullanım koşulları')}${menuSatir('#/metin/kvkk', 'kilit', 'KVKK aydınlatma metni')}</div>`)}`,
   (s) => s.querySelectorAll('a').forEach((a) => a.addEventListener('click', sheetKapat)));
@@ -1862,7 +1863,7 @@ function dekoSheet(i) {
       ${s.basladi ? '<div class="k soluk" style="text-align:center;margin-top:8px">Bu ekranı kapatabilirsin; üretim sürer, görseller ilana eklenir.</div>' : `<div class="bilgi-k" style="margin-top:8px">${ic('kredi', 18)}<div>4 görsel × 1 kredi = <b>4 kredi</b> · bakiyen ${bakiye()}. Üretilemeyen görselin kredisi geri yazılır.</div></div>
       ${bakiye() < 4 ? `<a class="btn tam" href="#/kredi">${ic('kredi', 18, '#fff')}Kredi al</a>` : `<button class="btn tam" id="dekoBaslat">${ic('yildiz', 18, '#fff')}Paketi başlat · 4 kredi</button>`}`}`;
     }
-    el.innerHTML = govde;
+    el.innerHTML = i.studyo ? govde.replaceAll('mobilya ilana dahil değildir', 'görseldeki mobilya temsilidir').replaceAll('İlana ekle', 'Stüdyoma kaydet').replaceAll('Stüdyoma kaydetndi', 'Stüdyoma kaydedildi').replaceAll('İlanda', 'Stüdyoda').replaceAll('ilanda', 'stüdyoda').replaceAll('ilana', 'stüdyona').replaceAll('İlana', 'Stüdyona') : govde;
     el.querySelectorAll('[data-oda]').forEach((x) => (x.onclick = () => { s.oda = x.dataset.oda; s.ekran = 'foto'; s.sonuc = null; cizS(el); }));
     el.querySelectorAll('[data-s]').forEach((x) => (x.onclick = () => { s.stil = x.dataset.s; s.sonuc = null; cizS(el); }));
     const g = el.querySelector('#dekoGeri'); if (g) g.onclick = () => { s.ekran = 'odalar'; s.sonuc = null; cizS(el); };
@@ -2880,7 +2881,7 @@ EKRAN.degerle = () => {
     $('#raporAl').onclick = async () => {
       if (girisGerek('Rapor oluşturmak için giriş yap')) return;
       const kalan = ben().kredi ?? 0;
-      if (kalan < 1) { toast('Kredin bitti. Rapor için kredi yükle.'); return git('#/kredi'); }
+      if (kalan < 1) return tekRaporSheet();
       if (v.ana === 'emlak') {
         const ek = await new Promise((ok) => sheetAc(`<h2 style="font-size:19px;font-weight:700">Rapor bilgileri</h2><div class="k soluk">İsteğe bağlı; kapağa ve konum sayfasına işlenir. Adres yazarsan harita ve çevre analizi daha hassas olur.</div>
           <form id="rf" class="ic" style="padding:0"><label class="alan">Rapor kimin adına<input name="adina" maxlength="80"></label><label class="alan">Adres / mahalle<input name="adres" maxlength="120" placeholder="örn. Caferağa Mah. Moda Cad."></label>
@@ -2921,7 +2922,7 @@ EKRAN.degerle = () => {
         const r = { no: 'M360-' + Date.now().toString().slice(-8), zaman: Date.now(), form: v, sonuc: { ...h, emsal: em.map((x) => x.i.id).filter((id) => !String(id).startsWith('el-')), emsalOzet: em.map((x) => ({ el: !!x.i.el, baslik: x.i.baslik, il: x.i.il, ilce: x.i.ilce, fiyat: x.i.fiyat, alanlar: x.i.alanlar })), bolge: bolgeAnaliz(v), demografi, ...ek } };
         pr.adim(4);
         const k = await raporKaydet(r); pr.kapat(); toast('Rapor hazır · kalan kredi ' + ben().kredi); git('#/rapor/' + k.id);
-      } catch (x) { pr.kapat(); toast(hataMetni(x)); if (x.message === 'KREDI_YOK') git('#/kredi'); }
+      } catch (x) { pr.kapat(); toast(hataMetni(x)); if (x.message === 'KREDI_YOK') tekRaporSheet(); }
     };
     const ic2 = $('#ilanaCevir'); if (ic2) ic2.onclick = () => { taslak = { adim: 1, fotolar: [], alt: v.alt, il: v.il, ilce: v.ilce, alanlar: { islem: v.islem, oda: v.oda, m2net: v.m2net, binaYasi: v.binaYasi } }; };
   };
@@ -3354,7 +3355,8 @@ function ciz() {
   const p = yol.split('/').filter(Boolean);
   // Karşılama ekranı da aynı bağlamalardan geçmeli (Google düğmesi burada da var)
   if (!S.karsilandi && !ben() && !['giris', 'kayit', 'metin', 'ilan', 'uye'].includes(p[0])) { EKRAN.karsilama(); app.querySelectorAll('[data-google]').forEach((x) => (x.onclick = () => googleBasla(x))); aiDugme(); document.getElementById('aiFab').hidden = true; return; }
-  const e = { '': 'kesfet', endeksler: 'endeksler', ara: 'ara', ilan: 'ilan', ver: 'ver', mesajlar: 'mesajlar', sohbet: 'sohbet', hesap: 'hesap', favori: 'favori', kayitli: 'kayitli', bildirimler: 'bildirimler', giris: 'giris', kayit: 'kayit', profil: 'profil', degerle: 'degerle', rapor: 'rapor', raporlar: 'raporlar', metin: 'metin', yonetim: 'yonetim', kategori: 'kategori', karsilastir: 'karsilastir', firsat: 'firsat', ortaklik: 'ortaklik', tanitim: 'tanitim', kredi: 'kredi', ai: 'ai', uye: 'uye', toplu: 'toplu', panel: 'panel', bankakredi: 'bankakredi', yardim: 'yardim', performans: 'performans', proje: 'proje', danisman: 'danisman', harita: 'harita' }[p[0] || ''] || 'kesfet';
+  const e = { '': 'kesfet', endeksler: 'endeksler', ara: 'ara', ilan: 'ilan', ver: 'ver', mesajlar: 'mesajlar', sohbet: 'sohbet', hesap: 'hesap', favori: 'favori', kayitli: 'kayitli', bildirimler: 'bildirimler', giris: 'giris', kayit: 'kayit', profil: 'profil', degerle: 'degerle', rapor: 'rapor', raporlar: 'raporlar', metin: 'metin', yonetim: 'yonetim', kategori: 'kategori', karsilastir: 'karsilastir', firsat: 'firsat', ortaklik: 'ortaklik', tanitim: 'tanitim', kredi: 'kredi', ai: 'ai', uye: 'uye', toplu: 'toplu', panel: 'panel', bankakredi: 'bankakredi', yardim: 'yardim', performans: 'performans', proje: 'proje', danisman: 'danisman', harita: 'harita', studyo: 'studyo' }[p[0] || ''] || 'kesfet';
+  if (ILAN_KAPALI && (e === 'ver' || e === 'toplu')) { toast('İlan verme şu an kapalı.'); return git('#/'); }
   EKRAN[e](p[1]);
   sifreGoz(); saticiOzetDoldur();
   aiDugme();

@@ -752,3 +752,14 @@ Emlak + vasıta ilan uygulaması. Tek sayfa web uygulaması (vanilla JS), Capaci
 - Kod tek nokta: `kapak(i)` → `i.ornek || fotosuz` ise `KAPAK_MARKA = img/kapak-marka.png` döner; kart/liste/vitrin/fırsat/kıyas/harita/paylaşım/sohbet hepsi aynı fonksiyonu kullandığı için tek değişiklikte kaplandı. `fotoKutu` boş döner (eski lacivert yazı yer tutucu yalnız CSS yedeği olarak duruyor). `kadreIzle` marka kapağını gökyüzü ölçümüne sokmaz (tasarım zaten merkez).
 - Sunucuya/DB'ye yazma yok; dosya uygulama paketinde (APK ~47 KB büyüdü).
 - Test: promo/v1430-marka.mjs 12/12 (kapak() dört durumu, vitrin kartı yüklendi + eski yazı yok, ölçüm kuyruğuna girmiyor, VW kadrajı duruyor, izgarada marka kapak + listede "Test İlanı" rozeti). Ders: etiket doğrulamasında `/test ilan/i` Türkçe İ'yi kaçırıyor — `includes('Test İlanı')` kullan. v1429-kadre 10/10, v1429-kapsam 6/6 (sürüm iddiaları ≥14.29'a gevşetildi), v1425 11/11, v1424 25/25 (G5 beklentisi marka kapağa uyarlandı). v1428-geri.mjs hâlâ stub.
+
+
+## 14.31 (10.12.2026): Stüdyo, tek rapor, ilan verme kapalı
+- Şirket kurulana kadar ilan verme kapalı (`ILAN_KAPALI`, app.js; ilan verme bağlantıları CSS ile gizli).
+- `#/studyo` (www/studyo.js): ilansız fotoğrafla MülkümDeko ve MülkümVideo. Liste cihazda (localStorage), görseller depoda.
+- Tek rapor: `rapor_tek` (1 kredi). Migration `20261210000000_tek_rapor.sql` UYGULANMADI; Play ürünü oluşturulmadı.
+- AI video hâlâ yalnız yöneticide (VIDEO_URETIM_ACIK=false).
+- Sınandı: tarayıcıda sahte oturum ve sahte fotoğrafla ekranlar. Sınanmadı: gerçek yükleme, Deko üretimi, satın alma, cihaz. APK derlenmedi (node_modules ve imza anahtarı yok).
+- Satış politikası: SATIS-POLITIKASI.md (onay bekliyor).
+
+- 10.12.2026: Tüm ilanlar (717) silindi (kullanıcı onayıyla). Yedek: veritabanında `yedek_20261210` şeması (13 tablo). Fiyat: 1 kredi 99,99 TL; paketler 479,99 / 1.399,99 / 3.499,99 / 7.999,99 (migration uygulanmadı).
