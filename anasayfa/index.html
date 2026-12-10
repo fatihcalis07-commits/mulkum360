@@ -36,7 +36,7 @@
     <nav class="ust__menu" aria-label="Bölümler">
       <a href="#inis">Konum</a><a href="#degerleme">Değerleme</a><a href="#deko">Deko</a><a href="#video">Video</a><a href="#guven">Güven</a>
     </nav>
-    <a class="eylem eylem--kucuk" href="#kunye">Yakında açılıyor</a>
+    <button type="button" class="eylem eylem--kucuk" id="uyeAc" style="border:0;cursor:pointer;font-family:inherit">Giriş yap / Üye ol</button>
   </header>
 
   <section class="kapak" data-bolum="Kapak" id="kapak">
@@ -108,6 +108,7 @@
     <div class="sc-wrap duzen duzen--liste">
       <div class="metin sc-stack" data-sc-in>
         <h2 class="sc-display sc-display--md">MülkümDeko: boş odayı döşenmiş gör.</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:.75rem;max-width:52rem;margin:2rem auto 0"><figure style="margin:0"><img src="assets/ekran/deko-once.webp" width="1600" height="1200" loading="lazy" alt="Temsili örnek, önce: yapay zekâyla üretilmiş oda" style="display:block;width:100%;height:auto;border-radius:12px"><figcaption style="text-align:center;margin-top:.4rem">Önce</figcaption></figure><figure style="margin:0"><img src="assets/ekran/deko-sonra.webp" width="1600" height="1200" loading="lazy" alt="Temsili örnek, sonra: yapay zekâyla üretilmiş oda" style="display:block;width:100%;height:auto;border-radius:12px"><figcaption style="text-align:center;margin-top:.4rem">Sonra</figcaption></figure></div>
       </div>
       <ol class="madde" data-sc-in data-sc-stagger="70">
         <li><h3>Fotoğrafını yükle.</h3><p>İlan açman gerekmez; Stüdyo'ya odanın fotoğrafını ekle.</p></li>
@@ -121,7 +122,7 @@
     <div class="sc-wrap duzen duzen--liste">
       <div class="metin sc-stack" data-sc-in>
         <h2 class="sc-display sc-display--md">MülkümVideo: fotoğraflarından tanıtım videosu.</h2>
-        <figure class="ekran" style="margin-top:2rem"><img src="assets/ekran/bitis-studyo.webp" width="720" height="1280" loading="lazy" alt="MülkümVideo bitiş ekranı: Mülküm360 logosu ve Hayalindekine bir adım yazısı"></figure>
+        <figure class="ekran" style="margin-top:2rem"><video src="assets/ekran/video-ornek.mp4" poster="assets/ekran/deko-sonra.webp" width="720" height="1280" controls muted loop playsinline preload="none" style="display:block;width:100%;height:auto" aria-label="Temsili tanıtım videosu örneği"></video></figure>
       </div>
       <ol class="madde" data-sc-in data-sc-stagger="70">
         <li><h3>Fotoğraf turu ücretsiz.</h3><p>Fotoğrafların marka kapağıyla akar; telefonunda hazırlanır.</p></li>
@@ -158,8 +159,26 @@
 
 </main>
 
+<dialog id="uyeKutu" aria-labelledby="uyeBaslik" style="margin:auto;width:min(22rem,calc(100vw - 2rem));border:0;border-radius:16px;padding:1.5rem;background:#fff;color:#0b1b33;text-align:center">
+  <h2 id="uyeBaslik" style="margin:0 0 .5rem;font-size:1.3rem">Mülküm360 hesabı</h2>
+  <div id="uyeMisafir">
+    <p style="margin:0 0 1rem">Google hesabınla üye ol ya da giriş yap.</p>
+    <button type="button" id="uyeGoogle" style="width:100%;padding:.8rem;border:1px solid #c9ccd3;border-radius:10px;background:#fff;color:#0b1b33;font:600 1rem/1.2 inherit;cursor:pointer">Google ile devam et</button>
+    <p style="margin:.75rem 0 0;font-size:.8rem">Devam ederek <a href="gizlilik.html" style="color:inherit">gizlilik politikasını</a> okuduğunu kabul edersin.</p>
+  </div>
+  <div id="uyeUye" hidden>
+    <p style="margin:0 0 .25rem"><b id="uyeAd"></b></p>
+    <p style="margin:0 0 1rem">Hesabın hazır. Uygulama yakında Google Play ve App Store'da.</p>
+    <button type="button" id="uyeCikis" style="padding:.6rem 1.2rem;border:1px solid #c9ccd3;border-radius:10px;background:#fff;color:#0b1b33;cursor:pointer">Çıkış yap</button>
+  </div>
+  <p id="uyeHata" role="alert" style="color:#b3261e;margin:.75rem 0 0"></p>
+  <button type="button" id="uyeKapat" style="margin-top:.75rem;border:0;background:none;color:#5b6475;cursor:pointer">Kapat</button>
+</dialog>
+
 <script src="scrollcraft.js"></script>
 <script src="sayfa.js"></script>
+<script src="supabase.js"></script>
+<script src="uye.js"></script>
 <script>ScrollCraft.mount(document.body);</script>
 </body>
 </html>
