@@ -181,7 +181,8 @@ function markaCiz(c, W, H, m, tip, t, alfa) {
     }
   } else {
     const a1 = asama(0.05, 0.8), a2 = asama(0.3, 0.8), a3 = asama(0.6, 0.7), a4 = asama(0.8, 0.8), a5 = asama(1.1, 0.8);
-    const cx = dik ? W / 2 : W * 0.3, cy = dik ? H * 0.2 : H * 0.3, L = (dik ? 150 : 112) * ol;
+    const orta = !!m.i.studyo; // Stüdyo videosunda karekod yok: marka ortada durur
+    const cx = dik || orta ? W / 2 : W * 0.3, cy = orta ? H * (dik ? 0.38 : 0.34) : dik ? H * 0.2 : H * 0.3, L = (dik ? 150 : 112) * ol;
     logo(cx, cy, L * (0.9 + 0.1 * a1), a1);
     let y = cy + L / 2 + (dik ? 64 : 52) * ol;
     marka(cx, y, dik ? 40 : 34, a2);
