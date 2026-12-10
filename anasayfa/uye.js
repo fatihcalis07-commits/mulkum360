@@ -16,7 +16,30 @@
     el('uyeAd').textContent = ad;
   }
 
-  dugme.addEventListener('click', () => { hata(''); kutu.showModal(); });
+  // Kredi ve rapor bilgisi. Yönetici kuralı her satırı okutabildiği için sorgular kullanıcıya süzülür.
+  async function bilgiYukle() {
+    const { data } = await sb.auth.getSession();
+    const k = data.session && data.session.user;
+    if (!k) return;
+    el('uyeEposta').textContent = k.email || '';
+    el('uyeKredi').textContent = '…';
+    el('uyeHareket').replaceChildren();
+    const [oz, rap, har] = await Promise.all([
+      sb.from('profil_ozel').select('kredi').eq('id', k.id).maybeSingle(),
+      sb.from('raporlar').select('id', { count: 'exact', head: true }).eq('sahip', k.id),
+      sb.from('kredi_hareketleri').select('miktar, aciklama, zaman').eq('kullanici', k.id).order('zaman', { ascending: false }).limit(5),
+    ]);
+    el('uyeKredi').textContent = oz.error || !oz.data ? '—' : oz.data.kredi;
+    el('uyeRapor').textContent = rap.error ? '—' : rap.count;
+    if (oz.error || har.error) hata('Hesap bilgileri şu an alınamadı. Lütfen sonra tekrar dene.');
+    for (const h of har.data || []) {
+      const li = document.createElement('li');
+      li.textContent = new Date(h.zaman).toLocaleDateString('tr-TR') + ' · ' + h.aciklama + ' · ' + (h.miktar > 0 ? '+' : '') + h.miktar;
+      el('uyeHareket').appendChild(li);
+    }
+  }
+
+  dugme.addEventListener('click', () => { hata(''); kutu.showModal(); bilgiYukle(); });
   el('uyeKapat').addEventListener('click', () => kutu.close());
   el('uyeGoogle').addEventListener('click', async () => {
     const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } });
@@ -33,5 +56,6 @@
     history.replaceState(null, '', location.pathname);
     if (!data.session) hata('Giriş tamamlanamadı. Lütfen tekrar dene.');
     kutu.showModal();
+    bilgiYukle();
   });
 })();
